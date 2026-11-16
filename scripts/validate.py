@@ -15,6 +15,17 @@ import urllib.error
 from aggregate import parse_m3u
 
 
+def positive_int(value):
+    """Parse a strictly positive integer for bounded worker/timeout settings."""
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError) as exc:
+        raise argparse.ArgumentTypeError("must be an integer") from exc
+    if parsed < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return parsed
+
+
 def probe_url(url, timeout=10):
     """Return True if URL responds with 2xx/3xx, False on timeout/error. rtsp/rtmp skipped (assume live)."""
     if url.startswith("rtsp") or url.startswith("rtmp"):
@@ -69,8 +80,8 @@ def main():
     ap = argparse.ArgumentParser(description="Validate IPTV stream liveness")
     ap.add_argument("--in", dest="inp", default="playlist.m3u")
     ap.add_argument("--out", default="playlist.m3u")
-    ap.add_argument("--timeout", type=int, default=10)
-    ap.add_argument("--workers", type=int, default=20)
+    ap.add_argument("--timeout", type=positive_int, default=10)
+    ap.add_argument("--workers", type=positive_int, default=20)
     args = ap.parse_args()
     validate_playlist(args.inp, args.out, args.timeout, args.workers)
 
